@@ -120,12 +120,15 @@ $('impFile').onchange=async e=>{
   try{
     movies=await getAll();
     if(!movies.length&&!localStorage.getItem('md.seeded')){
-      const[r,p]=await Promise.all([fetch('movies.json',{cache:'no-store'}),fetch('posters.json')]);movies=await r.json();localStorage.setItem('md.titles','2');const P=p.ok?await p.json():{};for(const m of movies)if(m.poster&&P[m.poster]){m.posterData=P[m.poster];delete m.poster}await putMany(movies);localStorage.setItem('md.seeded','1');
+      const[r,p]=await Promise.all([fetch('movies.json',{cache:'no-store'}),fetch('posters.json')]);movies=await r.json();localStorage.setItem('md.titles','3');const P=p.ok?await p.json():{};for(const m of movies)if(m.poster&&P[m.poster]){m.posterData=P[m.poster];delete m.poster}await putMany(movies);localStorage.setItem('md.seeded','1');
     }
-    if(localStorage.getItem('md.titles')!=='2'){
+    if(localStorage.getItem('md.titles')!=='3'){
       try{const r=await fetch('movies.json',{cache:'no-store'});if(r.ok){const src=new Map((await r.json()).map(x=>[x.id,x]));const up=[];
-        for(const m of movies){const x=src.get(m.id);if(x&&(m.title!==x.title||(m.note||'')!==(x.note||''))){m.title=x.title;m.note=x.note||'';up.push(m)}}
-        if(up.length)await putMany(up);localStorage.setItem('md.titles','2')}}catch(e){}
+        for(const m of movies){const x=src.get(m.id);if(!x)continue;let ch=0;
+          if(m.title!==x.title||(m.note||'')!==(x.note||'')){m.title=x.title;m.note=x.note||'';ch=1}
+          if(x.list==='watched'&&m.list!=='watched'){m.list='watched';ch=1}
+          if(ch)up.push(m)}
+        if(up.length)await putMany(up);localStorage.setItem('md.titles','3')}}catch(e){}
     }
     navigator.storage?.persist?.().catch(()=>{});
     $('note').textContent='Your movies are saved on this device. Save a backup now and then to keep them safe.';
