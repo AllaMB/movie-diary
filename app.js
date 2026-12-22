@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let movies=[],tab='watched',editing=null,form={},lastDel=null,toastT;
+let movies=[],tab='later',editing=null,form={},lastDel=null,toastT;
 
 /* storage: IndexedDB on this device */
 const idb=new Promise((res,rej)=>{const r=indexedDB.open('moviediary',1);r.onupgradeneeded=()=>r.result.createObjectStore('movies',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -140,7 +140,7 @@ $('impFile').onchange=async e=>{
     navigator.storage?.persist?.().catch(()=>{});
     $('note').textContent='Your movies are saved on this device. Save a backup now and then to keep them safe.';
   }catch(e){$('note').textContent='Couldn’t open storage: '+(e.message||e)}
-  if(!movies.some(m=>m.list==='watched')&&movies.some(m=>m.list==='later'))setTab('later');else render();
+  if(!movies.some(m=>m.list==='later')&&movies.some(m=>m.list==='watched'))setTab('watched');else render();
 })();
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
