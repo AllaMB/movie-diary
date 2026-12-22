@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movie Diary</title>
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Movie Diary">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6c9d2,#2c0710);--bg2:light-dark(#fde8ec,#440c19);--ink:light-dark(#3a0812,#fde6ea);--soft:light-dark(#7a2434,#f3b7c3);--mute:light-dark(#8e4553,#c98a97);
+--red:#c8102e;--gold:#e2b33c;--line:light-dark(rgba(58,8,18,.16),rgba(253,230,234,.16));--field:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Baskerville",Georgia,serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,light-dark(rgba(200,16,46,.06),rgba(0,0,0,.2)) 0 22px,transparent 22px 44px),radial-gradient(90% 50% at 50% 0,light-dark(#fff3f5,#5e0f20),transparent 70%)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+*{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(16px,4vw,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,4vw,env(safe-area-inset-left,0px))}
+header{padding:clamp(22px,4vw,44px) 0 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.marquee{position:relative;background:var(--red);color:#fff6e6;border-radius:22px;padding:clamp(18px,3vw,30px) clamp(32px,7vw,72px) clamp(24px,3vw,32px);box-shadow:0 18px 40px light-dark(rgba(120,8,30,.35),rgba(0,0,0,.55)),inset 0 0 0 6px #a50c25;max-width:100%}
+.marquee::before{content:"";position:absolute;inset:9px;border-radius:15px;background:radial-gradient(circle,#ffe9a8 0 3.2px,#e2b33c 3.4px 4.6px,transparent 5px) 0 0/18px 18px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:10px}
+h1{font:700 clamp(30px,9.5vw,84px)/1 "Playfair Display",Georgia,serif;margin:0;white-space:nowrap;text-shadow:0 3px 0 #8a0a20,0 0 24px rgba(255,220,140,.45)}
+.sub{font:400 clamp(14px,1.8vw,17px)/1.3 "Libre Baskerville",Georgia,serif;margin:4px 0 0;color:#ffe4b0}
+.add{background:var(--red);color:#fff6e6;border:0;border-radius:999px;padding:12px 24px;font-weight:700;min-height:48px;box-shadow:0 6px 0 #8a0a20,0 10px 24px rgba(138,10,32,.3)}
+.add:hover{filter:brightness(1.08)}.add:active{transform:translateY(3px);box-shadow:0 3px 0 #8a0a20}
+#addBtn{margin-top:22px}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:30px 0 22px}
+.tabs{display:flex;background:var(--bg2);border:2px solid var(--gold);border-radius:999px;padding:4px}
+.tab{background:none;border:0;border-radius:999px;padding:10px 20px;min-height:44px;color:var(--soft);font-weight:600}
+.tab b{font-weight:700;margin-left:7px;opacity:.65}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg2)}
+.tools{display:flex;gap:8px;flex:1 1 300px;justify-content:flex-end;flex-wrap:wrap}
+.tools input,.tools select{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:16px;min-height:44px}
+.tools input{flex:1 1 160px;max-width:280px}.tools select{flex:0 1 auto}
+@media(max-width:600px){.tools input{max-width:none}}
+.tools select option{background:var(--bg2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:clamp(16px,2.2vw,30px);padding-bottom:70px}
+.mv{position:relative;cursor:pointer}
+.ps{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--bg2);border:3px solid var(--gold);box-shadow:0 14px 28px light-dark(rgba(120,8,30,.28),rgba(0,0,0,.5));transition:transform .25s}
+@media(hover:hover){.mv:hover .ps{transform:translateY(-5px) rotate(-.8deg)}}
+.ps img{width:100%;height:100%;object-fit:cover;display:block}
+.yr{position:absolute;top:8px;left:8px;background:#fff6e6;color:#3a0812;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.st{position:absolute;bottom:8px;right:8px;background:var(--red);color:#fff6e6;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.mv h3{font:700 19px/1.2 "Playfair Display",Georgia,serif;margin:12px 0 2px}
+.mv p{margin:0;color:var(--mute);font-size:14px}
+.gen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;text-align:center;color:#fff6e6}
+.gen::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(255,246,230,.55);border-radius:3px}
+.gen svg{position:absolute;inset:0;width:100%;height:100%}
+.gen span{position:relative;font:700 clamp(22px,2.8vw,28px)/1.05 "Playfair Display",Georgia,serif;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gen small{position:relative;font-size:13px;margin-top:8px;opacity:.85}
+.empty{grid-column:1/-1;text-align:center;padding:50px 16px;color:var(--soft)}
+.empty h2{font:700 40px/1.1 "Playfair Display",Georgia,serif;margin:0 0 6px;color:var(--red)}
+dialog{background:var(--bg2);color:var(--ink);border:3px solid var(--gold);border-radius:18px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(44,7,16,.6);backdrop-filter:blur(3px)}
+form{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:22px;padding:24px}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}.drop{max-width:110px;margin:0 auto}#watchedOnly .row{grid-template-columns:minmax(0,1fr)}.acts{position:sticky;bottom:-18px;background:var(--bg2);padding-bottom:18px;margin-bottom:-18px}}
+.drop{aspect-ratio:2/3;border:2px dashed var(--soft);border-radius:8px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;position:relative;overflow:hidden;cursor:pointer;padding:12px;width:100%}
+.drop.on{border-color:var(--red);color:var(--ink)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fields{display:grid;gap:12px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft);font-weight:600}
+.fields input,.fields textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;font-weight:400;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg2);border-color:var(--ink)}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;font-size:28px;line-height:1;padding:4px;color:var(--line);min-width:40px;min-height:44px}
+.stars button.on{color:var(--gold);text-shadow:0 1px 0 #a07a1a}
+.acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
+.del{margin-right:auto;color:var(--red)}
+.magic{background:none;border:1.5px solid var(--gold);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:10px 12px 10px 18px;border-radius:999px;display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10;max-width:calc(100% - 32px)}
+#toast.on{display:flex}
+#toast button{background:var(--gold);color:#3a0812;border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700}
+.note{font-size:13px;color:var(--mute);padding-bottom:12px;text-align:center}
+.backup{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-bottom:32px}.backup button{font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="marquee">
+    <h1>Movie Diary</h1>
+    <p class="sub" id="sub">Now showing &amp; coming soon</p>
+  </div>
+  <button class="add" id="addBtn">+ Add a picture</button>
+</header>
+<nav>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-watched" data-t="watched" aria-selected="true">Watched<b id="c-watched">0</b></button>
+    <button class="tab" role="tab" id="t-later" data-t="later" aria-selected="false">Watchlist<b id="c-later">0</b></button>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Find a movie…" aria-label="Search">
+    <select id="sort" aria-label="Sort">
+      <option value="new">Recently added</option>
+      <option value="year">By release year</option>
+      <option value="rate">By rating</option>
+      <option value="abc">A to Z</option>
+    </select>
+  </div>
+</nav>
+<main class="grid" id="grid"></main>
+<p class="note" id="note"></p>
+<div class="backup"><button class="ghost" id="exp">Save a backup</button><button class="ghost" id="imp">Restore from backup</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
+</div>
+
+<dialog id="dlg">
+  <form id="f" method="dialog">
+    <div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload poster">
+        <span>Drop a poster,<br>paste one,<br>or tap to choose</span>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <p class="hint" style="text-align:center;margin:8px 0 0">No poster? I'll paint one</p>
+    </div>
+    <div class="fields">
+      <label>Title<input id="fTitle" required autocomplete="off" placeholder="e.g. Gentlemen Prefer Blondes"></label>
+      <label style="max-width:160px">Year<input id="fYear" inputmode="numeric" maxlength="4" placeholder="1953"></label>
+      <div class="seg" id="fList">
+        <button type="button" data-v="watched" aria-pressed="true">Watched</button>
+        <button type="button" data-v="later" aria-pressed="false">Watchlist</button>
+      </div>
+      <div id="watchedOnly">
+        <div class="row">
+          <label>Rating<div class="stars" id="stars"></div></label>
+          <label>Date watched<input id="fDate" type="date"></label>
+        </div>
+      </div>
+      <label>Note<textarea id="fNote" rows="2" placeholder="Thoughts, who you watched it with, who recommended it…"></textarea></label>
+    </div>
+    <div class="acts">
+      <button type="button" class="ghost del" id="delBtn" hidden>Delete</button>
+      <button type="button" class="ghost" id="cancel">Cancel</button>
+      <button type="submit" class="add" id="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
