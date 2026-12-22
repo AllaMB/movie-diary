@@ -120,7 +120,7 @@ $('impFile').onchange=async e=>{
   try{
     movies=await getAll();
     if(!movies.length&&!localStorage.getItem('md.seeded')){
-      const[r,p]=await Promise.all([fetch('movies.json',{cache:'no-store'}),fetch('posters.json')]);movies=await r.json();localStorage.setItem('md.titles','3');const P=p.ok?await p.json():{};for(const m of movies)if(m.poster&&P[m.poster]){m.posterData=P[m.poster];delete m.poster}await putMany(movies);localStorage.setItem('md.seeded','1');
+      const[r,p,q]=await Promise.all([fetch('movies.json',{cache:'no-store'}),fetch('posters.json'),fetch('kposters.json')]);movies=await r.json();localStorage.setItem('md.titles','3');localStorage.setItem('md.kp','1');const P=Object.assign(p.ok?await p.json():{},q.ok?await q.json():{});for(const m of movies)if(m.poster&&P[m.poster]){m.posterData=P[m.poster];delete m.poster}await putMany(movies);localStorage.setItem('md.seeded','1');
     }
     if(localStorage.getItem('md.titles')!=='3'){
       try{const r=await fetch('movies.json',{cache:'no-store'});if(r.ok){const src=new Map((await r.json()).map(x=>[x.id,x]));const up=[];
@@ -129,6 +129,13 @@ $('impFile').onchange=async e=>{
           if(x.list==='watched'&&m.list!=='watched'){m.list='watched';ch=1}
           if(ch)up.push(m)}
         if(up.length)await putMany(up);localStorage.setItem('md.titles','3')}}catch(e){}
+    }
+    if(!localStorage.getItem('md.kp')){
+      try{const[r,q]=await Promise.all([fetch('movies.json',{cache:'no-store'}),fetch('kposters.json')]);if(r.ok){const src=await r.json(),P=q.ok?await q.json():{},have=new Map(movies.map(m=>[m.id,m])),up=[];
+        for(const x of src){const m=have.get(x.id);
+          if(!m){if(!x.id.startsWith('k'))continue;const n={...x};if(n.poster&&P[n.poster]){n.posterData=P[n.poster];delete n.poster}movies.push(n);up.push(n)}
+          else if(x.list==='watched'&&x.date&&m.list!=='watched'){m.list='watched';m.date=m.date||x.date;if(!m.rating)m.rating=x.rating;up.push(m)}}
+        if(up.length)await putMany(up);localStorage.setItem('md.kp','1')}}catch(e){}
     }
     navigator.storage?.persist?.().catch(()=>{});
     $('note').textContent='Your movies are saved on this device. Save a backup now and then to keep them safe.';
