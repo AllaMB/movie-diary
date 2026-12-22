@@ -1,4 +1,4 @@
-const C='movie-diary-v4';
+const C='movie-diary-v5';
 const CORE=['./','index.html','app.js','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(p=>fetch(p,{cache:'no-cache'}).then(res=>res.ok&&c.put(p,res))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   e.respondWith(caches.open(C).then(async c=>{
-    const hit=await c.match(r,{ignoreSearch:true});
+    const hit=await c.match(r,{ignoreSearch:u.origin===location.origin});
     const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}).catch(()=>hit);
     if(hit){e.waitUntil(net);return hit}
     return net;

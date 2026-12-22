@@ -15,14 +15,14 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const posterSrc=m=>m.posterData||m.poster||'';
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
-const TECH=[['#c8102e','#6e0718'],['#0f7c80','#073c40'],['#e2a12b','#8a4b0c'],['#e76f8f','#8e1e45'],['#2346a0','#0e1f52'],['#4f8a3c','#1f3d17'],['#7a2e8e','#36103f']];
+const NEON=['#ff3fa4','#2ee6ff','#ffd23f','#b14dff','#3dff8b','#ff7a2e','#ff4d6d'];
 
 function genPoster(m){
-  const h=hue(m.title||'?'),[a,b]=TECH[h%TECH.length],r=(h>>5)%3;
-  const art=[`<circle cx="50" cy="150" r="70" fill="rgba(255,246,230,.13)"/><circle cx="50" cy="150" r="48" fill="rgba(255,246,230,.1)"/>`,
-    `${[0,1,2,3,4,5,6].map(i=>`<path d="M50 0 L${i*16-4} 150 L${i*16+4} 150 Z" fill="rgba(255,246,230,.08)"/>`).join('')}`,
-    `<path d="M0 120 Q50 95 100 120 V150 H0Z" fill="rgba(0,0,0,.18)"/><circle cx="74" cy="28" r="14" fill="rgba(255,246,230,.18)"/>`][r];
-  return `<div class="gen" style="background:linear-gradient(170deg,${a},${b})"><svg viewBox="0 0 100 150" preserveAspectRatio="none">${art}</svg><span>${esc(m.title)}</span></div>`;
+  const h=hue(m.title||'?'),c=NEON[h%NEON.length],r=(h>>5)%3;
+  const art=[`<circle cx="50" cy="34" r="16" fill="none" stroke="${c}" stroke-width="1.2" opacity=".75"/><circle cx="50" cy="34" r="10" fill="none" stroke="${c}" stroke-width=".8" opacity=".45"/>`,
+    `<path d="M50 18 L54 30 L67 30 L57 38 L61 51 L50 43 L39 51 L43 38 L33 30 L46 30 Z" fill="none" stroke="${c}" stroke-width="1.2" stroke-linejoin="round" opacity=".75"/>`,
+    `<path d="M22 46 Q50 14 78 46" fill="none" stroke="${c}" stroke-width="1.2" opacity=".75"/><path d="M30 46 Q50 24 70 46" fill="none" stroke="${c}" stroke-width=".8" opacity=".45"/>`][r];
+  return `<div class="gen" style="--c:${c}"><svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet">${art}</svg><span>${esc(m.title)}</span></div>`;
 }
 
 function render(){
