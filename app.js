@@ -143,5 +143,5 @@ $('impFile').onchange=async e=>{
   if(!movies.some(m=>m.list==='watched')&&movies.some(m=>m.list==='later'))setTab('later');else render();
 })();
 
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
 }
