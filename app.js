@@ -137,6 +137,12 @@ $('impFile').onchange=async e=>{
           else if(x.list==='watched'&&x.date&&m.list!=='watched'){m.list='watched';m.date=m.date||x.date;if(!m.rating)m.rating=x.rating;up.push(m)}}
         if(up.length)await putMany(up);localStorage.setItem('md.kp','1')}}catch(e){}
     }
+    { // films added to movies.json after an install reach the installed app; films deleted here don't come back
+      const B=+localStorage.getItem('md.sync')||1797950000000;
+      try{const r=await fetch('movies.json',{cache:'no-store'});if(r.ok){const src=await r.json(),have=new Set(movies.map(m=>m.id)),up=[];let mx=B;
+        for(const x of src){const a=x.added||0;if(a>mx)mx=a;if(a>B&&!have.has(x.id)){const n={...x};delete n.poster;movies.push(n);up.push(n)}}
+        if(up.length)await putMany(up);localStorage.setItem('md.sync',String(mx))}}catch(e){}
+    }
     navigator.storage?.persist?.().catch(()=>{});
     $('note').textContent='Your movies are saved on this device. Save a backup now and then to keep them safe.';
   }catch(e){$('note').textContent='Couldn’t open storage: '+(e.message||e)}
