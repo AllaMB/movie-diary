@@ -140,7 +140,7 @@ $('impFile').onchange=async e=>{
     { // films added to movies.json after an install reach the installed app; films deleted here don't come back
       const B=+localStorage.getItem('md.sync')||1797950000000;
       try{const r=await fetch('movies.json',{cache:'no-store'});if(r.ok){const src=await r.json(),have=new Set(movies.map(m=>m.id)),up=[];let mx=B;
-        for(const x of src){const a=Math.max(x.added||0,x.updated||0);if(a>mx)mx=a;if(a<=B)continue;const m=movies.find(y=>y.id===x.id);if(!m){if((x.added||0)>B){const n={...x};delete n.poster;delete n.updated;movies.push(n);up.push(n)}}else if((x.updated||0)>B&&x.list==='watched'&&m.list!=='watched'){m.list='watched';up.push(m)}}
+        for(const x of src){const a=Math.max(x.added||0,x.updated||0);if(a>mx)mx=a;if(a<=B)continue;const m=movies.find(y=>y.id===x.id);if(!m){const n={...x};delete n.poster;delete n.updated;movies.push(n);up.push(n)}else if((x.updated||0)>B&&x.list==='watched'&&m.list!=='watched'){m.list='watched';up.push(m)}}
         if(up.length)await putMany(up);localStorage.setItem('md.sync',String(mx))}}catch(e){}
     }
     navigator.storage?.persist?.().catch(()=>{});
