@@ -140,8 +140,13 @@ $('impFile').onchange=async e=>{
     { // films added to movies.json after an install reach the installed app; films deleted here don't come back
       const B=+localStorage.getItem('md.sync')||1797950000000;
       try{const r=await fetch('movies.json',{cache:'no-cache'});if(r.ok){const src=await r.json(),have=new Set(movies.map(m=>m.id)),up=[];let mx=B;
-        for(const x of src){const a=Math.max(x.added||0,x.updated||0);if(a>mx)mx=a;if(a<=B)continue;const m=movies.find(y=>y.id===x.id);if(!m){const n={...x};delete n.poster;delete n.updated;movies.push(n);up.push(n)}else if((x.updated||0)>B){let ch=0;if(x.list==='watched'&&m.list!=='watched'){m.list='watched';ch=1}if(x.posterData&&!m.posterData){m.posterData=x.posterData;ch=1}if(ch)up.push(m)}}
+        for(const x of src){const a=Math.max(x.added||0,x.updated||0);if(a>mx)mx=a;if(a<=B)continue;const m=movies.find(y=>y.id===x.id);if(!m){const n={...x};delete n.poster;delete n.updated;movies.push(n);up.push(n)}else if((x.updated||0)>B){let ch=0;if(x.list==='watched'&&m.list!=='watched'){m.list='watched';ch=1}if(x.posterData&&(!m.posterData||(x.pv||0)>(m.pv||0))){m.posterData=x.posterData;m.pv=x.pv||0;ch=1}if(ch)up.push(m)}}
         if(up.length)await putMany(up);localStorage.setItem('md.sync',String(mx))}}catch(e){}
+    }
+    if((+localStorage.getItem('md.pv')||0)<1){ // original-language posters replace the old ones
+      try{const rs=await Promise.all(['new1posters.json','new2posters.json'].map(f=>fetch(f,{cache:'no-cache'})));if(rs.every(r=>r.ok)){const N=Object.assign({},...await Promise.all(rs.map(r=>r.json()))),up=[];
+        for(const m of movies)if(N[m.id]){m.posterData=N[m.id];delete m.poster;up.push(m)}
+        if(up.length)await putMany(up);localStorage.setItem('md.pv','1')}}catch(e){}
     }
     navigator.storage?.persist?.().catch(()=>{});
     $('note').textContent='Your movies are saved on this device. Save a backup now and then to keep them safe.';
